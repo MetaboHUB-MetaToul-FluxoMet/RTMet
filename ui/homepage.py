@@ -45,7 +45,7 @@ def get_user_db_dir():
 
 def replace_in_config_file(old_value, new_value):
     """
-    Overwrites a value in the ‘rose-suite.conf’ configuration file.
+    Overwrites a value in the 'rose-suite.conf' configuration file.
 
     :param file_path: Path to the configuration file
     :param old_value: The string to be replaced
@@ -95,13 +95,14 @@ st.selectbox("Select a folder:",
 
 # Settings configuration and database
 with st.container(border=True):
+
+    st.subheader("Parameters configuration")
+
     # Update the workflow path and read the configuration file
     if st.session_state.folder_choice_selectbox:
         st.session_state.cylc_workflow_path = os.path.join(f"{st.session_state.cylc_workflow_path}", f"{st.session_state.folder_choice_selectbox}")
         config = configparser.ConfigParser(allow_unnamed_section=True)
         config.read(f"{st.session_state.cylc_workflow_path}/rose-suite.conf")
-        
-    st.subheader("Parameters configuration")
 
     # Set the ppm tolerance from the configuration file if a folder is selected
     st.session_state.ppm_tol = config["template variables"]["cfg__ppm_tol"] if st.session_state.folder_choice_selectbox else None
@@ -135,29 +136,30 @@ with st.container(border=True):
         st.session_state["database_df"] = pd.read_csv(st.session_state["user_db_path"], sep="\t")
         
         st.dataframe(st.session_state["database_df"],
-                             hide_index=True)
+                     key="database_df",
+                     hide_index=True)
 
         col_mz, col_precursor_name = st.columns(2)
 
         with col_mz:
+            st.session_state.col_num_mz = config["template variables"]["cfg__num_col_mz"] if st.session_state.user_db_path else None
             col_num_mz = st.text_input("Enter the column number for m/z",
                         width=300,
-                        key='col_num_mz',
-                        persist_state="session")
+                        value=st.session_state.col_num_mz,)
+                        # persist_state="session")
+            
+            if col_num_mz != st.session_state.col_num_mz:
+                st.session_state.col_num_mz = col_num_mz
 
         with col_precursor_name:
+            st.session_state.col_num_precursor = config["template variables"]["cfg__metabolites_name_col"] if st.session_state.user_db_path else None
             col_num_precursor = st.text_input("Enter the column number for the precursor name",
                                     width=300,
-                                    key="col_num_precursor",
-                                    persist_state="session")
+                                    value=st.session_state.col_num_precursor,)
+                                    # persist_state="session")
             
-        col_name = config["template variables"]["cfg__metabolites_name_col"]
-
-        # It will be use in the next page and in the configuration file
-        st.session_state.metabolites_names_db = (
-            col_name.strip("'") if col_name
-            else str(st.session_state.database_df.iloc[:, int(st.session_state.col_num_precursor)-1].name)
-        )
+            if col_num_precursor != st.session_state.col_num_precursor:
+                st.session_state.col_num_precursor = col_num_precursor
 
 
 launch_workflow, visualize_workflow = st.columns(2)
@@ -169,10 +171,13 @@ with launch_workflow:
 with visualize_workflow:
     cylc_gui = st.link_button("Visualize workflow",
                               "x")
+    
 if st.session_state.start_workflow:
-    # Copy the user database to the workflow config directory
-    shutil.copy(st.session_state["user_db_path"], 
-                os.path.join(st.session_state.cylc_workflow_path, "config", st.session_state["user_db_path"].name))
+    source = Path(st.session_state.user_db_path)
+    destination = Path(st.session_state.cylc_workflow_path) / "config" / source.name
+
+    if source != destination:
+        shutil.copy(source, destination)
     
     replace_in_config_file(
         f"cfg__ppm_tol={config['template variables']['cfg__ppm_tol']}",
@@ -180,11 +185,12 @@ if st.session_state.start_workflow:
         
     replace_in_config_file(
         f"cfg__database_path={config['template variables']['cfg__database_path']}",
-        f"cfg__database_path={os.path.join(st.session_state.cylc_workflow_path, 'config', st.session_state['user_db_path'].name)}")
+        f"cfg__database_path='{os.path.join(st.session_state.cylc_workflow_path, 'config', source.name)}'")
 
+    # useful for the annotation
     replace_in_config_file(
             f"cfg__database_name={config['template variables']['cfg__database_name']}",
-            f"cfg__database_name='{st.session_state['user_db_path'].name}'")
+            f"cfg__database_name='{source.name}'")
     
     replace_in_config_file(
         f"cfg__num_col_mz={config['template variables']['cfg__num_col_mz']}",
@@ -192,7 +198,7 @@ if st.session_state.start_workflow:
     
     replace_in_config_file(
         f"cfg__metabolites_name_col={config['template variables']['cfg__metabolites_name_col']}",
-        f"cfg__metabolites_name_col='{st.session_state.metabolites_names_db}'")
+        f"cfg__metabolites_name_col={st.session_state.col_num_precursor}")
 
     subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
 

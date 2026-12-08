@@ -34,7 +34,7 @@ def highlight_identified_metabolites(row):
 
     :param row: The DataFrame row to check
     """
-    return ['background-color: lightgreen' if row[st.session_state.metabolites_names_db] in st.session_state.met_dict.keys() 
+    return ['background-color: lightgreen' if row[st.session_state.database_df.columns[int(st.session_state.col_num_precursor)-1 ]] in st.session_state.met_dict.keys() 
             else 'background-color: lightcoral' for _ in row]
 
 ########
@@ -56,7 +56,7 @@ with st.sidebar:
     
 
 
-st.write(" ")
+st.space("small")
 info, workflow_control = st.columns(2)
 with info:
     st.info(f"Number of files processed : {len(os.listdir(f"{st.session_state.cylc_workflow_path}/share/cycle"))}",
@@ -90,45 +90,33 @@ with info:
 # Store metabolites and their different values
 dataframe=pd.read_csv(f"{st.session_state.cylc_workflow_path}/share/data/all_features.tsv", sep="\t")
 
-is_norm =  dataframe.loc[dataframe["Precursor Name"] == "penicillin", "intensity"].iloc[0]
-dataframe["Normalized Area"]=dataframe["intensity"] / is_norm
+metabolite_col_name = st.session_state.database_df.columns[int(st.session_state.col_num_precursor)-1]
 
-for metabolite in dataframe[st.session_state.metabolites_names_db].unique():
-    st.session_state.met_dict[metabolite] = {"datetime": dataframe["Datetime"].loc[dataframe[st.session_state.metabolites_names_db] == metabolite].tolist(),
-                            "intensity": dataframe["intensity"].loc[dataframe[st.session_state.metabolites_names_db] == metabolite].tolist(),
-                            "mz": dataframe["MzQuery"].loc[dataframe[st.session_state.metabolites_names_db] == metabolite].tolist(),
-                            "cycle": dataframe["cycle"].loc[dataframe[st.session_state.metabolites_names_db] == metabolite].tolist(),
-                            "Normalized Area": dataframe["Normalized Area"].loc[dataframe[st.session_state.metabolites_names_db] == metabolite].tolist()}
+is_norm =  (dataframe[dataframe[metabolite_col_name] == "penicillin"].set_index("cycle")["intensity"])
+dataframe["Normalized Area"]=dataframe["intensity"] / dataframe["cycle"].map(is_norm)
+
+for metabolite in dataframe[metabolite_col_name].unique():
+    st.session_state.met_dict[metabolite] = {"datetime": dataframe["Datetime"].loc[dataframe[metabolite_col_name] == metabolite].tolist(),
+                            "intensity": dataframe["intensity"].loc[dataframe[metabolite_col_name] == metabolite].tolist(),
+                            "mz": dataframe["MzQuery"].loc[dataframe[metabolite_col_name] == metabolite].tolist(),
+                            "cycle": dataframe["cycle"].loc[dataframe[metabolite_col_name] == metabolite].tolist(),
+                            "Normalized Area": dataframe["Normalized Area"].loc[dataframe[metabolite_col_name] == metabolite].tolist()}
 
 metabolite_selection, db_display = st.columns(2)
 
 with metabolite_selection:
     # Metabolite selection container 
-    # with st.container(border=True, height=450,key="metabolite_selection_container"):
-    #     st.subheader("Metabolites")
-    #     print(st.session_state['met_dict'].keys())
-    #     for metabolite, values in sorted(st.session_state['met_dict'].items()):
-    #         metabolite_selection = st.checkbox(metabolite, 
-    #                                             # key=metabolite, 
-    #                                             value=False if metabolite not in st.session_state.metabolite_checkbox else st.session_state.metabolite_checkbox[metabolite],
-    #                                             on_change=session_state_checkbox,
-    #                                             args=(metabolite,)
-    #                                             )
-    
     st.subheader("Metabolites")
     st.multiselect("Select metabolites",
-                   options=sorted(st.session_state.met_dict.keys()),
-                   persist_state="session",
-                   key="met_res_multiselect",
-                   label_visibility="collapsed")
+                options=sorted(st.session_state.met_dict.keys()),
+                persist_state="session",
+                key="met_res_multiselect",
+                label_visibility="collapsed")
 
 with db_display:
     with st.expander("Show database", expanded=True):
-        # db_style = st.session_state.edited_db.style.apply(highlight_identified_metabolites, axis=1) \
-        #     if st.session_state.edited_db is not None \
-        #     else st.session_state.default_db.style.apply(highlight_identified_metabolites, axis=1)
         db_style = st.session_state.database_df.style.apply(highlight_identified_metabolites, axis=1)
-        st.dataframe(db_style, use_container_width=True, hide_index=True)
+        st.dataframe(db_style, width="stretch", hide_index=True)
 
 # Display results based on metabolite selection
 if st.session_state.met_res_multiselect:
@@ -195,7 +183,7 @@ if st.session_state.met_res_multiselect:
                     title=f"{selected_metabolite} Area Over Time"
                 )
                 st.plotly_chart(fig, use_container_width=False)
-                
+    
 #################################################################
 # while True:
 #     if not Path("/home/kouakou/cylc-run/bioreactor-workflow/data_test_2/results/all_features.tsv").exists():
@@ -259,3 +247,22 @@ if st.session_state.met_res_multiselect:
 # st.write(st.session_state.cylc_workflow_path)
 
 # met_dict = {}
+
+# with workflow_control:
+#     with st.expander("Workflow control", expanded=False):
+#         with st.container(border=False, height=200):
+#             command_line = subprocess.run(["cylc", "workflow-state", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"], 
+#                                           capture_output=True,
+#                                           text=True)
+#             outputs_list = command_line.stdout.split("\n")
+#             for output in outputs_list:
+#                 # if "succeeded" in output:
+#                 #     st.success(output)
+#                 if "failed" in output:
+#                     st.error(output)
+#                 # else:
+#                 #     st.info(output)
+
+#     st.button("Stop workflow")
+
+# st.divider()

@@ -76,15 +76,15 @@
             """
             categories = other
 
-    [[validate_compounds_db]]
-    inherit = None, CONDA_DATAMUNGING
-        script = frictionless validate --trusted ${META_DIR}/compounds_db.resource.json
-        [[[meta]]]
-            title = Validate Compounds Database
-            description = """
-                Validates the user-defined molecular database that is used for annotation.
-            """
-            categories = other
+    # [[validate_compounds_db]]
+    # inherit = None, CONDA_DATAMUNGING
+    #     script = frictionless validate --trusted ${META_DIR}/compounds_db.resource.json
+    #     [[[meta]]]
+    #         title = Validate Compounds Database
+    #         description = """
+    #             Validates the user-defined molecular database that is used for annotation.
+    #         """
+    #         categories = other
 
     [[validate_met_model]]
         script = echo "Verifying metabolic model! (TODO)"
@@ -124,7 +124,7 @@
             thermorawfileparser \
                 --format=${format} \
                 --input=${input} \
-                --output=${output} \
+                --output_directory=${output} \
                 --metadata=${metadata}
         """
         [[[environment]]]
@@ -216,7 +216,7 @@
             # qc_dir = ${QC_RESULTS_DIR}
             # arguments passed to the script 
             input_dir = ${CYLC_TASK_WORK_DIR}/mzml_tmp
-            ppm = {{ cfg__ppm_tol }}
+            # ppm = {{ cfg__ppm_tol }}
             out_tsv = ${RAWFILE_STEM}.features.tsv
             table = ${RAWFILE_STEM}.features.tsv
         [[[meta]]]
@@ -246,7 +246,7 @@
                 --bih_file ${table} \
                 --extracted_features_file ${query_path} \
                 --ppm ${ppm_tol} \
-                --met_name_col "${precursor_name_col}"
+                --met_name_col "${met_name_column_idx}"
 
             mv ${annotated_features} ${MAIN_RESULTS_DIR}
         """
@@ -254,10 +254,10 @@
             db_path = {{ cfg__database_path }}
             query_path = ${MAIN_RESULTS_DIR}/${RAWFILE_STEM}.features.tsv
             ppm_tol = {{ cfg__ppm_tol }}
-            precursor_name_col = {{ cfg__metabolites_name_col }}
+            met_name_column_idx = {{ cfg__metabolite_name_column_index }}
             db_name = {{ cfg__database_name }}
 
-            mzdb_col = {{ cfg__num_col_mz }}
+            mzdb_col = {{ cfg__mz_column_index }}
             tabulated_format_table = ${RAWFILE_STEM}.annotated.tabular
             table = ${RAWFILE_STEM}.annotated.tsv
 
@@ -290,18 +290,18 @@
             """
             categories = bioinformatics
     
-    [[quantify]]
-        inherit = None, CONDA_DATAMUNGING
-        script = cp ${input} ${output}
-        [[[environment]]]
-            input = ${MAIN_RESULTS_DIR}/${RAWFILE_STEM}.matches.csv
-            output = ${MAIN_RESULTS_DIR}/${RAWFILE_STEM}.concentrations.csv
-        [[[meta]]]
-            title = Quantify Metabolites
-            description = """
-                Relative and absolute quantification of metabolites. [TODO]
-            """
-            categories = bioinformatics
+    # [[quantify]]
+    #     inherit = None, CONDA_DATAMUNGING
+    #     script = cp ${input} ${output}
+    #     [[[environment]]]
+    #         input = ${MAIN_RESULTS_DIR}/${RAWFILE_STEM}.matches.csv
+    #         output = ${MAIN_RESULTS_DIR}/${RAWFILE_STEM}.concentrations.csv
+    #     [[[meta]]]
+    #         title = Quantify Metabolites
+    #         description = """
+    #             Relative and absolute quantification of metabolites. [TODO]
+    #         """
+    #         categories = bioinformatics
 
     [[compute_fluxes]]
         script = echo "compute_fluxes TODO"

@@ -1,12 +1,12 @@
-# RTMet: Real-Time Metabolomics using Mass Spectrometry
+# Met.RAW: Metabolomic Real-time Automatised Workflow
 [![Documentation Status](https://readthedocs.org/projects/rtmet/badge/?version=latest)](https://rtmet.readthedocs.io/en/latest/?badge=latest) ![GitHub last commit (branch)](https://img.shields.io/github/last-commit/MetaboHUB-MetaToul-FluxoMet/RTMet/main)
 
 
 🏗 **[WORK IN PROGRESS]** 🏗
 
-## ⏱ What is RTMet ?
+## What is Met.RAW ?
 
-**RTMet is a scientific software which aims to facilitate real-time monitoring of metabolites and reaction rates in a bioreactor.**
+Met.RAW is a scientific software which aims to facilitate real-time monitoring of metabolites and reaction rates in a bioreactor.
 
 At its core, it is a data pipeline for targeted metabolomics that automatically processes raw data coming from a mass spectrometer, find metabolites, estimate fluxes, and send a feedback command to the bioreactor.
 
@@ -14,42 +14,29 @@ The main goals are:
 - Allowing researchers to monitor in real time what is happening in the bioreactor, at the chemical level.
 - Better control over the growth of micro-organisms and the bioprocesses at play, by automatically changing the bioreactor parameters.
 
-![Workflow Diagram](/workflow.png?raw=true "RTMet Workflow")
+It is developped at the [MetaToul platform](https://mth-metatoul.com/) with the continuous support of [MetaboHUB](https://www.metabohub.fr/).
 
-## ⭐️ Planned key features
+The code is open-source, and available under a GPLv3 license.
 
-[🔴Todo] [🟠WIP] [🟢Done]
+![Workflow Diagram](/workflow.png?raw=true "Met.RAW Workflow")
 
-- 🟢 Automatically fetch `.raw` files produced by the spectrometer,
-- 🟢 Upload results to an InfluxDB instance (optional) to allow real-time plotting and easy query of the data,
-- 🟠 Process mass spectrometry data to find present metabolites and quantify them,
-- 🔴 Estimate extra-cellular and intra-cellular reaction rates and metabolic fluxes,
-- 🔴 Send a feedback command to the bioreactor.
+## Key features
 
-## 📥 Installation
+- **Raw data conversion**: Automatically convert mass spectrometry .raw files into a .mzML.
+- **Real-time data pre-processing**: Automatically extract features 
+- **Metabolite identification**: Identify metabolites 
+- **Relative quantification**: Perform relative quantification of identified metabolites to monitor their evolution over time.
+- **Interactive graphical interface**: Provide a user-friendly interface to configure workflow parameters, monitor the processing pipeline, and visualize metabolic kinetics in real time.
 
-RTMet runs on Unix-like systems including Linux and MacOS. You can find instructions on [how to install it](https://rtmet.readthedocs.io/en/latest/getting_started/installation.html) in the docs.
+## Installation
 
-## 📝 Configuration
+Met.RAW runs on Unix-like systems including Linux and MacOS. You can find instructions on [how to install it](https://rtmet.readthedocs.io/en/latest/getting_started/installation.html) in the docs.
 
-User configuration is in the `rose-suite.conf` file at the root of the workflow directory :
 
-```ini
-[template variables]
-# Fraction of max(TIC). Only scans above it will be kept by binneR.
-cfg__tic_threshold=0.50
-# Tolerance (ppm) for metabolite identification.
-cfg__ppm_tol=10
-# ...
-```
 
-The `compounds_db.csv` file in `config/` contains metabolites *m/z* for ions to be matched against. It should also be edited depending on the metabolome you study.
+## How to use
 
-See [Configuring the workflow](https://rtmet.readthedocs.io/en/latest/getting_started/user_config.html) for more info.
-
-## 🕹 How to use
-
-RTMet uses [Cylc](https://github.com/cylc/cylc-flow) as a workflow manager. So launching a run of the workflow (e.g. for a fed-batch run of your bioreactor) is simply launching a run of the `bioreactor-workflow` with Cylc.
+Met.RAW uses [Cylc](https://github.com/cylc/cylc-flow) as a workflow manager. So launching a run of the workflow (e.g. for a fed-batch run of your bioreactor) is simply launching a run of the `bioreactor-workflow` with Cylc.
 
 ```bash
 # Validate, install, and run the workflow
@@ -90,4 +77,4 @@ to [our GitHub issue tracker](https://github.com/MetaboHUB-MetaToul-FluxoMet/RTM
 
 ## 📧 Contact
 
-Elliot Fontaine, fontain@insa-toulouse.fr
+Rochelle KOUAKOU, kouakou@insa-toulouse.fr

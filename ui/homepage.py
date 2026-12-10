@@ -157,7 +157,7 @@ with st.container(border=True):
         col_mz, col_precursor_name = st.columns(2)
 
         with col_mz:
-            st.session_state.col_num_mz = config["template variables"]["cfg__num_col_mz"] 
+            st.session_state.col_num_mz = config["template variables"]["cfg__mz_column_index"] 
             col_num_mz = st.text_input("Enter the column number for m/z",
                         width=300,
                         value=st.session_state.col_num_mz,)
@@ -167,7 +167,7 @@ with st.container(border=True):
                 st.session_state.col_num_mz = col_num_mz
 
         with col_precursor_name:
-            st.session_state.col_num_precursor = config["template variables"]["cfg__metabolites_name_col"] 
+            st.session_state.col_num_precursor = config["template variables"]["cfg__metabolite_name_column_index"] 
             col_num_precursor = st.text_input("Enter the column number for the precursor name",
                                     width=300,
                                     value=st.session_state.col_num_precursor,)
@@ -205,12 +205,12 @@ if st.session_state.start_workflow:
             f"cfg__database_name='{st.session_state.input_db.name}'")
     
     replace_in_config_file(
-        f"cfg__num_col_mz={config['template variables']['cfg__num_col_mz']}",
-        f"cfg__num_col_mz={st.session_state.col_num_mz}")
+        f"cfg__mz_column_index={config['template variables']['cfg__mz_column_index']}",
+        f"cfg__mz_column_index={st.session_state.col_num_mz}")
     
     replace_in_config_file(
-        f"cfg__metabolites_name_col={config['template variables']['cfg__metabolites_name_col']}",
-        f"cfg__metabolites_name_col={st.session_state.col_num_precursor}")
+        f"cfg__metabolite_name_column_index={config['template variables']['cfg__metabolite_name_column_index']}",
+        f"cfg__metabolite_name_column_index={st.session_state.col_num_precursor}")
 
     # subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
 

@@ -3,7 +3,6 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - mono=6.12.0
-  - thermorawfileparser=1.4.3
+  - thermorawfileparser=2.0.0
 
 # Needs license agreement acceptance ?   -> No.

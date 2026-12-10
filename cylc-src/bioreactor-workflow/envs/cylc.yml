@@ -2,12 +2,13 @@ name: cylc
 channels:
   - conda-forge
 dependencies:
-  - python=3.9
-  - cylc-flow=8.3.2
-  - cylc-uiserver=1.5.0
-  - metomi-rose=2.3.0
-  - cylc-rose=1.4.0
-
+  - python=3.13
+  - cylc-flow=8.7.0
+  - cylc-uiserver=1.10.0
+  - metomi-rose=2.8.0
+  - cylc-rose=1.8.0
+  - streamlit=1.66.0
+  - plotly=7.1.0
 # cylc requires `bash`, GNU `coreutils` and `mail` (optional) which are not installed by conda.
 
 # MAKE THE WRAPPER SCRIPT

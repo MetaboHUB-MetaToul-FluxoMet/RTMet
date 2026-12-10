@@ -3,10 +3,7 @@
 {% set conda_envs = {
     'CONDA_TRFP': 'wf-trfp',
     'CONDA_SPECTRA': 'wf-spectra',
-    'CONDA_DATAMUNGING': 'wf-datamunging',
     'CONDA_BANKINHOUSE': 'wf-bank_inhouse',
-    'CONDA_INFLUX': 'wf-influx',
-    'CONDA_OPENMS': 'wf-pyopenms',
     } %}
 
 [scheduling]
@@ -21,7 +18,7 @@
     [[{{FAMILY}}]]
         pre-script = """
             set +eu
-                        conda activate {{ conda_env_name }}
+            conda activate {{ conda_env_name }}
             set -eu
         """
         [[[meta]]]

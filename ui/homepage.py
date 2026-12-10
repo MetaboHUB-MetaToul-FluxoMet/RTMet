@@ -119,30 +119,45 @@ with st.container(border=True):
     # DATABASE SECTION
     st.subheader("Database")
 
-    if "user_db_path" not in st.session_state:
-        st.session_state.user_db_path = None
+    if "db_path" not in st.session_state:
+        st.session_state.db_path = None
 
     # Useful if the user already selected a database in a previous session
     for file in Path(st.session_state.cylc_workflow_path).joinpath("config").rglob("*"):
         if file.is_file():
-            st.session_state.user_db_path = file
+            st.session_state.db_path = file
 
-    input_db_button = st.button(
-            label="Load a database",
-            disabled= True if not st.session_state.get("folder_choice_selectbox") else False,
-            on_click=get_user_db_dir)
+    # input_db_button = st.button(
+    #         label="Load a database",
+    #         disabled= True if not st.session_state.get("folder_choice_selectbox") else False,
+    #         on_click=get_user_db_dir)
 
-    if st.session_state["user_db_path"]:
-        st.session_state["database_df"] = pd.read_csv(st.session_state["user_db_path"], sep="\t")
+    if not "input_db" in st.session_state:
+        st.session_state["input_db"] = None
+    
+    input_db = st.file_uploader(
+        label="Load a database",
+        type=["tsv"],
+        disabled= True if not st.session_state.get("folder_choice_selectbox") else False,
+        )
+
+    if input_db is not None:
+        st.session_state["input_db"] = input_db
+
+    if st.session_state.db_path or st.session_state["input_db"]:
+        st.session_state["database_df"] = pd.read_csv(st.session_state["input_db"] if st.session_state["input_db"] else st.session_state["db_path"], sep="\t", index_col=False)
         
+    # if st.session_state["user_db_path"]:
+        # st.session_state["database_df"] = pd.read_csv(st.session_state["user_db_path"], sep="\t")
+    if st.session_state.get("database_df") is not None:
         st.dataframe(st.session_state["database_df"],
-                     key="database_df",
-                     hide_index=True)
+                        key="database_df",
+                        hide_index=True)
 
         col_mz, col_precursor_name = st.columns(2)
 
         with col_mz:
-            st.session_state.col_num_mz = config["template variables"]["cfg__num_col_mz"] if st.session_state.user_db_path else None
+            st.session_state.col_num_mz = config["template variables"]["cfg__num_col_mz"] 
             col_num_mz = st.text_input("Enter the column number for m/z",
                         width=300,
                         value=st.session_state.col_num_mz,)
@@ -152,7 +167,7 @@ with st.container(border=True):
                 st.session_state.col_num_mz = col_num_mz
 
         with col_precursor_name:
-            st.session_state.col_num_precursor = config["template variables"]["cfg__metabolites_name_col"] if st.session_state.user_db_path else None
+            st.session_state.col_num_precursor = config["template variables"]["cfg__metabolites_name_col"] 
             col_num_precursor = st.text_input("Enter the column number for the precursor name",
                                     width=300,
                                     value=st.session_state.col_num_precursor,)
@@ -173,11 +188,8 @@ with visualize_workflow:
                               "x")
     
 if st.session_state.start_workflow:
-    source = Path(st.session_state.user_db_path)
-    destination = Path(st.session_state.cylc_workflow_path) / "config" / source.name
-
-    if source != destination:
-        shutil.copy(source, destination)
+    st.session_state.db_path = Path(st.session_state.cylc_workflow_path).joinpath("config", st.session_state.input_db.name)
+    st.session_state.database_df.to_csv(st.session_state.db_path, sep="\t", index=False)
     
     replace_in_config_file(
         f"cfg__ppm_tol={config['template variables']['cfg__ppm_tol']}",
@@ -185,12 +197,12 @@ if st.session_state.start_workflow:
         
     replace_in_config_file(
         f"cfg__database_path={config['template variables']['cfg__database_path']}",
-        f"cfg__database_path='{os.path.join(st.session_state.cylc_workflow_path, 'config', source.name)}'")
+        f"cfg__database_path='{st.session_state.db_path}'")
 
     # useful for the annotation
     replace_in_config_file(
             f"cfg__database_name={config['template variables']['cfg__database_name']}",
-            f"cfg__database_name='{source.name}'")
+            f"cfg__database_name='{st.session_state.input_db.name}'")
     
     replace_in_config_file(
         f"cfg__num_col_mz={config['template variables']['cfg__num_col_mz']}",
@@ -200,10 +212,10 @@ if st.session_state.start_workflow:
         f"cfg__metabolites_name_col={config['template variables']['cfg__metabolites_name_col']}",
         f"cfg__metabolites_name_col={st.session_state.col_num_precursor}")
 
-    subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
+    # subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
 
 
-# st.write(st.session_state)
+st.write(st.session_state)
 #####################################################################################   
 #     os.remove(f"{st.session_state.cylc_workflow_path}/config/compounds_db.tsv")
 #     os.rename(os.listdir(f"{st.session_state.cylc_workflow_path}/config/"), f"{st.session_state.cylc_workflow_path}/config/compounds_db.tsv")

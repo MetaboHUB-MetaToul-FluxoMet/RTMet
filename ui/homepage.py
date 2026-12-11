@@ -3,7 +3,6 @@ import tkinter as tk
 from tkinter import filedialog
 import os
 from pathlib import Path
-import shutil
 import pandas as pd
 import configparser
 import subprocess
@@ -66,7 +65,7 @@ def replace_in_config_file(old_value, new_value):
 # MAIN #
 ########
 
-st.set_page_config(page_title=f"RT-MET", layout="centered")
+st.set_page_config(page_title=f"Met.RAW", layout="centered")
 st.title(f"Welcome")
 st.space("small")
 
@@ -212,10 +211,10 @@ if st.session_state.start_workflow:
         f"cfg__metabolite_name_column_index={config['template variables']['cfg__metabolite_name_column_index']}",
         f"cfg__metabolite_name_column_index={st.session_state.col_num_precursor}")
 
-    # subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
+    subprocess.Popen(["cylc", "play", f"bioreactor-workflow/{st.session_state.folder_choice_selectbox}"])
 
 
-st.write(st.session_state)
+# st.write(st.session_state)
 #####################################################################################   
 #     os.remove(f"{st.session_state.cylc_workflow_path}/config/compounds_db.tsv")
 #     os.rename(os.listdir(f"{st.session_state.cylc_workflow_path}/config/"), f"{st.session_state.cylc_workflow_path}/config/compounds_db.tsv")
